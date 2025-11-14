@@ -1,0 +1,15 @@
+{
+  "name": "sistema-radicados-netlify",
+  "version": "1.0.0",
+  "description": "Sistema de registro de procesos para Netlify",
+  "scripts": {
+    "dev": "netlify dev",
+    "build": "echo 'No build step needed'"
+  },
+  "dependencies": {
+    "airtable": "^0.11.1"
+  },
+  "devDependencies": {
+    "netlify-cli": "^17.0.0"
+  }
+}

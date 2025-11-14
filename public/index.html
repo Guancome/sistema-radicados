@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro de Procesos J1 - Netlify</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+            width: 100%;
+            max-width: 700px;
+        }
+
+        .header {
+            background: #2c3e50;
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .status-bar {
+            background: #34495e;
+            color: white;
+            padding: 10px 25px;
+            font-size: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .status-online {
+            color: #2ecc71;
+        }
+
+        .status-offline {
+            color: #e74c3c;
+        }
+
+        .form-container {
+            padding: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        label.required::after {
+            content: " *";
+            color: #e74c3c;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52,152,219,0.1);
+        }
+
+        input.error {
+            border-color: #e74c3c;
+            background-color: #fdf2f2;
+        }
+
+        .input-with-mask {
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .mask-format {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 5px;
+        }
+
+        .mask-example {
+            background: #f8f9fa;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            border: 1px solid #e1e5e9;
+        }
+
+        .mask-hint {
+            color: #666;
+            font-size: 12px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 15px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+            min-width: 140px;
+        }
+
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #7f8c8d;
+            transform: translateY(-2px);
+        }
+
+        .btn-info {
+            background: #f39c12;
+            color: white;
+        }
+
+        .btn-info:hover {
+            background: #e67e22;
+            transform: translateY(-2px);
+        }
+
+        .message {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 500;
+            display: none;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+
+        .message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+            display: block;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            color: #e74c3c;
+            font-size: 12px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .date-info {
+            background: #e8f4fd;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            font-size: 13px;
+            color: #2c3e50;
+        }
+
+        .vencimiento-info {
+            background: #e8f6f3;
+            border-left: 4px solid #27ae60;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            font-size: 13px;
+            color: #2c3e50;
+        }
+
+        .debug-panel {
+            background: #f8f9fa;
+            border: 1px solid #e1e5e9;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+            font-size: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .debug-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+
+        .netlify-badge {
+            background: #00c7b7;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📋 Nuevo Proceso - Netlify <span class="netlify-badge">NETLIFY</span></h1>
+            <p>Sistema en la nube - Cálculo automático de vencimientos</p>
+        </div>
+
+        <div class="status-bar">
+            <span>Estado: <span id="statusIndicator" class="status-online">● Conectado</span></span>
+            <span id="serverTime">Cargando...</span>
+        </div>
+
+        <div class="form-container">
+            <!-- CAMPO RADICADO CON MÁSCARA -->
+            <div class="form-group">
+                <label for="radicado" class="required">RADICADO</label>
+                <input type="text" id="radicado" class="input-with-mask" 
+                       placeholder="2024-00001" required 
+                       maxlength="10"
+                       title="Formato: AAAA-NNNNN">
+                <div class="mask-format">
+                    <span class="mask-hint">Formato:</span>
+                    <span class="mask-example">AAAA-NNNNN</span>
+                    <span class="mask-example">2024-00001</span>
+                </div>
+                <div class="error-message" id="radicadoError">El formato debe ser AAAA-NNNNN (solo números)</div>
+            </div>
+
+            <div class="form-group">
+                <label for="tipoProceso" class="required">TIPO</label>
+                <select id="tipoProceso" required onchange="appSegura.calcularVencimientoPorTipo()">
+                    <option value="">Cargando tipos...</option>
+                </select>
+                <div class="mask-hint">⚠️ El vencimiento se calcula automáticamente según el tipo</div>
+            </div>
+
+            <div class="form-group">
+                <label for="derechoInvocado" class="required">DERECHO INVOCADO</label>
+                <select id="derechoInvocado" required>
+                    <option value="">Cargando derechos...</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="accionante" class="required">ACCIONANTE</label>
+                <input type="text" id="accionante" placeholder="Nombre del accionante" required>
+            </div>
+
+            <div class="form-group">
+                <label for="accionado" class="required">ACCIONADO</label>
+                <input type="text" id="accionado" placeholder="Nombre del accionado" required>
+            </div>
+
+            <div class="form-group">
+                <label for="fechaAdmision" class="required">FECHA DE ADMISIÓN</label>
+                <input type="date" id="fechaAdmision" required onchange="appSegura.calcularVencimientoPorTipo()">
+                <div class="date-info" id="infoAdmision"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="fechaVencimiento">FECHA VENCIMIENTO</label>
+                <input type="date" id="fechaVencimiento" readonly style="background-color: #f8f9fa;">
+                <div class="vencimiento-info" id="infoVencimiento">
+                    <div>📅 <strong>Configuración de vencimientos:</strong></div>
+                    <div>• Tutelas: 8 días hábiles</div>
+                    <div>• Incidentes: 8 días hábiles</div>
+                    <div>• Habeas Corpus: 1 día hábil</div>
+                    <div>• Otros procesos: 9 días hábiles</div>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button class="btn-primary" onclick="guardarProceso()">
+                    💾 GUARDAR PROCESO
+                </button>
+                <button class="btn-secondary" onclick="limpiarFormulario()">
+                    🗑️ LIMPIAR
+                </button>
+                <button class="btn-info" onclick="verificarConexion()">
+                    🔍 VERIFICAR CONEXIÓN
+                </button>
+            </div>
+
+            <div id="mensaje" class="message"></div>
+
+            <div class="debug-panel">
+                <div class="debug-title">Información del Sistema:</div>
+                <div id="debugInfo">Cargando información del servidor...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DETECCIÓN AUTOMÁTICA DE ENTORNO
+        const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+        const API_BASE_URL = isLocalhost 
+            ? '/.netlify/functions/api'  // Para Netlify Dev
+            : '/.netlify/functions/api'; // Para producción Netlify
+
+        console.log('🌍 Entorno:', isLocalhost ? 'Desarrollo' : 'Producción');
+        console.log('🔗 API Base URL:', API_BASE_URL);
+
+        class RegistroProcesosSeguro {
+            constructor() {
+                this.diasNoLaborables = [];
+                this.tiposProceso = [];
+                this.derechosInvocado = [];
+                this.servidorOnline = false;
+                
+                this.inicializarAplicacion();
+            }
+
+            async inicializarAplicacion() {
+                console.log('🔄 Iniciando aplicación Netlify...');
+                
+                // Verificar estado del servidor primero
+                await this.verificarEstadoServidor();
+                
+                // Cargar datos iniciales
+                await Promise.all([
+                    this.cargarDiasNoLaborables(),
+                    this.cargarTiposProceso(),
+                    this.cargarDerechosInvocado()
+                ]);
+                
+                this.configurarFechas();
+                this.configurarValidaciones();
+                this.configurarMascaraRadicado();
+                
+                // Actualizar información de debug
+                this.actualizarDebugInfo();
+            }
+
+            async verificarEstadoServidor() {
+                try {
+                    const response = await fetch(`${API_BASE_URL}/salud`);
+                    const data = await response.json();
+                    
+                    this.servidorOnline = true;
+                    document.getElementById('statusIndicator').className = 'status-online';
+                    document.getElementById('statusIndicator').textContent = '● Conectado Netlify';
+                    
+                    console.log('✅ Servidor Netlify conectado:', data);
+                    return data;
+                } catch (error) {
+                    this.servidorOnline = false;
+                    document.getElementById('statusIndicator').className = 'status-offline';
+                    document.getElementById('statusIndicator').textContent = '● Desconectado';
+                    
+                    console.error('❌ Servidor desconectado:', error);
+                    this.mostrarMensaje('⚠️ Servidor desconectado - Algunas funciones pueden no estar disponibles', 'info');
+                    return null;
+                }
+            }
+
+            async verificarConexionAirtable() {
+                if (!this.servidorOnline) {
+                    this.mostrarMensaje('❌ Servidor desconectado', 'error');
+                    return null;
+                }
+
+                try {
+                    this.mostrarMensaje('<span class="loading"></span> Verificando conexión con Airtable...', 'info');
+                    
+                    // En Netlify, el diagnóstico está integrado en salud
+                    const response = await fetch(`${API_BASE_URL}/salud`);
+                    const data = await response.json();
+                    
+                    console.log('🔍 Estado Netlify:', data);
+                    
+                    let debugHTML = '<strong>Estado Netlify:</strong> ✅ Conectado<br>';
+                    debugHTML += `<strong>Modo:</strong> ${data.modo}<br>`;
+                    debugHTML += `<strong>Airtable:</strong> ${data.airtable.configurado ? '✅ Configurado' : '❌ No configurado'}<br>`;
+                    debugHTML += `<strong>Timestamp:</strong> ${new Date(data.timestamp).toLocaleString()}`;
+                    
+                    document.getElementById('debugInfo').innerHTML = debugHTML;
+                    this.mostrarMensaje('✅ Sistema Netlify funcionando correctamente', 'success');
+                    
+                    return data;
+                } catch (error) {
+                    console.error('Error en diagnóstico:', error);
+                    this.mostrarMensaje('❌ Error en diagnóstico: ' + error.message, 'error');
+                    return null;
+                }
+            }
+
+            // ... [LOS MISMOS MÉTODOS QUE ANTES PARA MÁSCARA, VALIDACIONES, ETC.] ...
+            configurarMascaraRadicado() {
+                const radicadoInput = document.getElementById('radicado');
+                
+                radicadoInput.addEventListener('input', (e) => {
+                    this.aplicarMascaraRadicado(e.target);
+                });
+
+                radicadoInput.addEventListener('keydown', (e) => {
+                    this.manejarTeclasRadicado(e);
+                });
+
+                radicadoInput.addEventListener('paste', (e) => {
+                    this.manejarPasteRadicado(e);
+                });
+            }
+
+            aplicarMascaraRadicado(input) {
+                let valor = input.value.replace(/[^\d]/g, '');
+                
+                if (valor.length > 4) {
+                    valor = valor.substring(0, 4) + '-' + valor.substring(4, 9);
+                }
+                
+                input.value = valor;
+                this.validarFormatoRadicado(input);
+            }
+
+            manejarTeclasRadicado(e) {
+                const teclasPermitidas = [
+                    'Backspace', 'Delete', 'Tab', 'Escape', 'Enter', 
+                    'ArrowLeft', 'ArrowRight', 'Home', 'End'
+                ];
+
+                if (teclasPermitidas.includes(e.key) || 
+                    (e.ctrlKey && ['a', 'c', 'v', 'x'].includes(e.key)) ||
+                    (e.key >= '0' && e.key <= '9')) {
+                    return;
+                }
+                
+                e.preventDefault();
+            }
+
+            manejarPasteRadicado(e) {
+                e.preventDefault();
+                const texto = (e.clipboardData || window.clipboardData).getData('text');
+                const soloNumeros = texto.replace(/[^\d]/g, '');
+                
+                const input = e.target;
+                const inicio = input.selectionStart;
+                const fin = input.selectionEnd;
+                
+                let valorActual = input.value.replace(/[^\d]/g, '');
+                const nuevoValor = valorActual.substring(0, inicio) + soloNumeros + valorActual.substring(fin);
+                
+                input.value = nuevoValor;
+                this.aplicarMascaraRadicado(input);
+                
+                const nuevaPosicion = Math.min(inicio + soloNumeros.length, 10);
+                input.setSelectionRange(nuevaPosicion, nuevaPosicion);
+            }
+
+            validarFormatoRadicado(input) {
+                const formatoValido = /^\d{4}-\d{5}$/.test(input.value);
+                const errorElement = document.getElementById('radicadoError');
+                
+                if (input.value && !formatoValido) {
+                    input.classList.add('error');
+                    errorElement.style.display = 'block';
+                    return false;
+                } else {
+                    input.classList.remove('error');
+                    errorElement.style.display = 'none';
+                    return true;
+                }
+            }
+
+            async cargarDiasNoLaborables() {
+                try {
+                    const response = await fetch(`${API_BASE_URL}/dias-no-laborables`);
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.diasNoLaborables = data.diasNoLaborables;
+                        console.log(`✅ ${this.diasNoLaborables.length} días no laborables cargados`);
+                    }
+                } catch (error) {
+                    console.error('Error cargando días no laborables:', error);
+                    this.diasNoLaborables = [];
+                }
+            }
+
+            async cargarTiposProceso() {
+                try {
+                    const response = await fetch(`${API_BASE_URL}/tipos-proceso`);
+                    const data = await response.json();
+                    
+                    if (data.success && data.tipos && data.tipos.length > 0) {
+                        this.tiposProceso = data.tipos;
+                        this.actualizarSelect('tipoProceso', this.tiposProceso);
+                        console.log(`✅ ${this.tiposProceso.length} tipos de proceso cargados`);
+                    } else {
+                        const opcionesPorDefecto = ['Tutela', 'Incidente', 'Habeas Corpus', 'Civil', 'Laboral', 'Administrativo'];
+                        this.actualizarSelect('tipoProceso', opcionesPorDefecto);
+                        console.log('ℹ️ Usando tipos de proceso por defecto');
+                    }
+                } catch (error) {
+                    const opcionesPorDefecto = ['Tutela', 'Incidente', 'Habeas Corpus', 'Civil', 'Laboral', 'Administrativo'];
+                    this.actualizarSelect('tipoProceso', opcionesPorDefecto);
+                    console.error('Error cargando tipos de proceso, usando valores por defecto:', error);
+                }
+            }
+
+            async cargarDerechosInvocado() {
+                try {
+                    const response = await fetch(`${API_BASE_URL}/derechos-invocado`);
+                    const data = await response.json();
+                    
+                    if (data.success && data.derechos && data.derechos.length > 0) {
+                        this.derechosInvocado = data.derechos;
+                        this.actualizarSelect('derechoInvocado', this.derechosInvocado);
+                        console.log(`✅ ${this.derechosInvocado.length} derechos invocados cargados`);
+                    } else {
+                        const opcionesPorDefecto = ['Derecho Fundamental', 'Derecho Civil', 'Derecho Laboral', 'Derecho Administrativo', 'Derecho Constitucional', 'Derecho Penal'];
+                        this.actualizarSelect('derechoInvocado', opcionesPorDefecto);
+                        console.log('ℹ️ Usando derechos invocados por defecto');
+                    }
+                } catch (error) {
+                    const opcionesPorDefecto = ['Derecho Fundamental', 'Derecho Civil', 'Derecho Laboral', 'Derecho Administrativo', 'Derecho Constitucional', 'Derecho Penal'];
+                    this.actualizarSelect('derechoInvocado', opcionesPorDefecto);
+                    console.error('Error cargando derechos invocados, usando valores por defecto:', error);
+                }
+            }
+
+            actualizarSelect(selectId, opciones) {
+                const select = document.getElementById(selectId);
+                
+                if (!opciones || opciones.length === 0) {
+                    select.innerHTML = '<option value="">No hay opciones disponibles</option>';
+                    return;
+                }
+                
+                select.innerHTML = '<option value="">Seleccione...</option>';
+                
+                opciones.forEach(opcion => {
+                    const option = document.createElement('option');
+                    option.value = opcion;
+                    option.textContent = opcion;
+                    select.appendChild(option);
+                });
+            }
+
+            configurarValidaciones() {
+                const fechaAdmision = document.getElementById('fechaAdmision');
+                fechaAdmision.addEventListener('change', () => {
+                    this.calcularVencimientoPorTipo();
+                });
+            }
+
+            configurarFechas() {
+                const hoy = new Date();
+                const fechaAdmision = document.getElementById('fechaAdmision');
+                
+                fechaAdmision.value = hoy.toISOString().split('T')[0];
+                this.actualizarInfoFecha('infoAdmision', hoy, 'Fecha de admisión');
+                
+                // Calcular vencimiento inicial
+                const tipoInicial = document.getElementById('tipoProceso').value;
+                if (tipoInicial) {
+                    this.calcularVencimientoPorTipo();
+                }
+            }
+
+            async calcularVencimientoPorTipo() {
+                const tipoProceso = document.getElementById('tipoProceso').value;
+                const fechaAdmision = document.getElementById('fechaAdmision').value;
+
+                if (!tipoProceso || !fechaAdmision) {
+                    return;
+                }
+
+                if (!this.servidorOnline) {
+                    // Cálculo local de emergencia
+                    this.calcularVencimientoLocal(tipoProceso);
+                    return;
+                }
+
+                try {
+                    const response = await fetch(`${API_BASE_URL}/calcular-vencimiento`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            fechaAdmision: fechaAdmision,
+                            tipoProceso: tipoProceso
+                        })
+                    });
+
+                    const resultado = await response.json();
+
+                    if (resultado.success) {
+                        document.getElementById('fechaVencimiento').value = resultado.fechaVencimiento;
+                        
+                        const fechaVencimiento = new Date(resultado.fechaVencimiento);
+                        const opciones = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                        const fechaFormateada = fechaVencimiento.toLocaleDateString('es-ES', opciones);
+                        
+                        let tipoInfo = '';
+                        const tipoUpper = tipoProceso.toUpperCase();
+                        if (tipoUpper.includes('TUTELA') || tipoUpper.includes('INCIDENTE')) {
+                            tipoInfo = ' (8 días hábiles)';
+                        } else if (tipoUpper.includes('HABEAS CORPUS')) {
+                            tipoInfo = ' (1 día hábil)';
+                        } else {
+                            tipoInfo = ' (9 días hábiles)';
+                        }
+                        
+                        document.getElementById('infoVencimiento').innerHTML = 
+                            `<strong>Vencimiento calculado:</strong> ${fechaFormateada}${tipoInfo}`;
+                        
+                        console.log(`✅ Vencimiento calculado: ${resultado.fechaVencimiento} para ${tipoProceso}`);
+                    } else {
+                        // Fallback a cálculo local
+                        this.calcularVencimientoLocal(tipoProceso);
+                    }
+
+                } catch (error) {
+                    console.error('Error calculando vencimiento:', error);
+                    // Fallback a cálculo local
+                    this.calcularVencimientoLocal(tipoProceso);
+                }
+            }
+
+            calcularVencimientoLocal(tipoProceso) {
+                const fechaAdmisionInput = document.getElementById('fechaAdmision');
+                const fechaVencimientoInput = document.getElementById('fechaVencimiento');
+                
+                if (!fechaAdmisionInput.value) return;
+
+                const fechaAdmision = new Date(fechaAdmisionInput.value);
+                
+                // Determinar días según tipo de proceso
+                const tipoUpper = tipoProceso.toUpperCase();
+                let diasVencimiento = 9; // Por defecto
+
+                if (tipoUpper.includes('TUTELA') || tipoUpper.includes('INCIDENTE')) {
+                    diasVencimiento = 8;
+                } else if (tipoUpper.includes('HABEAS CORPUS')) {
+                    diasVencimiento = 1;
+                }
+
+                const fechaVencimiento = this.calcularDiasHabiles(fechaAdmision, diasVencimiento);
+                fechaVencimientoInput.value = fechaVencimiento.toISOString().split('T')[0];
+                
+                const opciones = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                const fechaFormateada = fechaVencimiento.toLocaleDateString('es-ES', opciones);
+                
+                document.getElementById('infoVencimiento').innerHTML = 
+                    `<strong>Vencimiento calculado:</strong> ${fechaFormateada} (${diasVencimiento} días hábiles)`;
+            }
+
+            calcularDiasHabiles(fechaInicio, diasHabiles) {
+                let fecha = new Date(fechaInicio);
+                let diasContados = 0;
+                
+                while (diasContados < diasHabiles) {
+                    fecha.setDate(fecha.getDate() + 1);
+                    
+                    if (this.esDiaHabil(fecha)) {
+                        diasContados++;
+                    }
+                }
+                
+                return fecha;
+            }
+
+            esDiaHabil(fecha) {
+                const diaSemana = fecha.getDay();
+                
+                if (diaSemana === 0 || diaSemana === 6) {
+                    return false;
+                }
+                
+                const fechaStr = fecha.toISOString().split('T')[0];
+                if (this.diasNoLaborables.includes(fechaStr)) {
+                    return false;
+                }
+                
+                return true;
+            }
+
+            actualizarInfoFecha(elementId, fecha, titulo) {
+                const element = document.getElementById(elementId);
+                const opciones = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                const fechaFormateada = fecha.toLocaleDateString('es-ES', opciones);
+                element.innerHTML = `<strong>${titulo}:</strong> ${fechaFormateada}`;
+            }
+
+            async guardarProceso() {
+                if (!this.validarFormulario()) {
+                    return;
+                }
+
+                if (!this.servidorOnline) {
+                    this.mostrarMensaje('❌ Servidor desconectado - No se puede guardar', 'error');
+                    return;
+                }
+
+                const datos = {
+                    radicado: document.getElementById('radicado').value,
+                    tipo: document.getElementById('tipoProceso').value,
+                    derechoInvocado: document.getElementById('derechoInvocado').value,
+                    accionante: document.getElementById('accionante').value,
+                    accionado: document.getElementById('accionado').value,
+                    fechaAdmision: document.getElementById('fechaAdmision').value,
+                    fechaVencimiento: document.getElementById('fechaVencimiento').value
+                };
+
+                console.log('📤 Enviando datos a Netlify:', datos);
+                this.mostrarMensaje('<span class="loading"></span> Guardando proceso en Netlify...', 'info');
+
+                try {
+                    const response = await fetch(`${API_BASE_URL}/procesos`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(datos)
+                    });
+
+                    const resultado = await response.json();
+
+                    if (resultado.success) {
+                        this.mostrarMensaje('✅ ' + resultado.message, 'success');
+                        this.limpiarFormulario();
+                        this.actualizarDebugInfo();
+                    } else {
+                        this.mostrarMensaje('❌ ' + resultado.message, 'error');
+                        console.error('Error al guardar:', resultado);
+                    }
+
+                } catch (error) {
+                    this.mostrarMensaje('💥 Error de conexión con Netlify: ' + error.message, 'error');
+                    console.error('Error de conexión:', error);
+                }
+            }
+
+            validarFormulario() {
+                const radicadoInput = document.getElementById('radicado');
+                if (!this.validarFormatoRadicado(radicadoInput)) {
+                    this.mostrarMensaje('❌ El formato del RADICADO debe ser AAAA-NNNNN', 'error');
+                    radicadoInput.focus();
+                    return false;
+                }
+
+                const camposRequeridos = [
+                    'radicado', 
+                    'tipoProceso', 
+                    'derechoInvocado',
+                    'accionante', 
+                    'accionado', 
+                    'fechaAdmision'
+                ];
+                
+                for (let campoId of camposRequeridos) {
+                    const campo = document.getElementById(campoId);
+                    if (!campo.value.trim()) {
+                        const label = campo.previousElementSibling;
+                        const labelText = label ? label.textContent.replace(' *', '') : campoId;
+                        this.mostrarMensaje(`❌ El campo ${labelText} es requerido`, 'error');
+                        campo.focus();
+                        return false;
+                    }
+                }
+                return true;
+            }
+
+            limpiarFormulario() {
+                document.getElementById('radicado').value = '';
+                document.getElementById('tipoProceso').value = '';
+                document.getElementById('derechoInvocado').value = '';
+                document.getElementById('accionante').value = '';
+                document.getElementById('accionado').value = '';
+                this.configurarFechas();
+                
+                setTimeout(() => {
+                    document.getElementById('mensaje').style.display = 'none';
+                }, 5000);
+            }
+
+            mostrarMensaje(mensaje, tipo) {
+                const elemento = document.getElementById('mensaje');
+                elemento.innerHTML = mensaje;
+                elemento.className = `message ${tipo}`;
+                elemento.style.display = 'block';
+            }
+
+            actualizarDebugInfo() {
+                const info = `
+                    <strong>Plataforma:</strong> Netlify<br>
+                    <strong>Estado:</strong> ${this.servidorOnline ? '✅ Conectado' : '❌ Desconectado'}<br>
+                    <strong>Días no laborables:</strong> ${this.diasNoLaborables.length}<br>
+                    <strong>Tipos de proceso:</strong> ${this.tiposProceso.length}<br>
+                    <strong>Derechos invocados:</strong> ${this.derechosInvocado.length}<br>
+                    <strong>Última actualización:</strong> ${new Date().toLocaleTimeString()}
+                `;
+                document.getElementById('debugInfo').innerHTML = info;
+            }
+        }
+
+        // Inicializar aplicación
+        const appSegura = new RegistroProcesosSeguro();
+
+        // Funciones globales para los botones
+        function guardarProceso() {
+            appSegura.guardarProceso();
+        }
+
+        function limpiarFormulario() {
+            appSegura.limpiarFormulario();
+        }
+
+        function verificarConexion() {
+            appSegura.verificarConexionAirtable();
+        }
+
+        // Actualizar hora del servidor
+        function actualizarHora() {
+            const ahora = new Date();
+            document.getElementById('serverTime').textContent = 
+                `Hora: ${ahora.toLocaleTimeString('es-ES')}`;
+        }
+        setInterval(actualizarHora, 1000);
+        actualizarHora();
+
+        // Enter para guardar
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                guardarProceso();
+            }
+        });
+
+        // Verificar conexión periódicamente
+        setInterval(() => {
+            appSegura.verificarEstadoServidor();
+        }, 30000);
+    </script>
+</body>
+</html>
